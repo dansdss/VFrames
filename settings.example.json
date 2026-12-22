@@ -1,0 +1,15 @@
+{
+  "outputLocation": "",
+  "mode": "custom",
+  "fps": 1,
+  "format": "jpg",
+  "width": 0,
+  "height": 0,
+  "quality": 100,
+  "qualityUnit": "percent",
+  "language": null,
+  "theme": "system",
+  "windowWidth": 860,
+  "windowHeight": 720,
+  "windowMaximized": false
+}

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>VFrames-cli</AssemblyName>
+    <ApplicationIcon>..\..\resources\VFrames.ico</ApplicationIcon>
+    <RootNamespace>VFrames.Cli</RootNamespace>
+    <Version>0.1.0</Version>
+    <Authors>dansdss</Authors>
+    <Product>VFrames</Product>
+    <Description>VFrames CLI: command-line front end for extracting video frames with FFmpeg.</Description>
+    <Copyright>Copyright (C) 2026 dansdss</Copyright>
+    <RepositoryUrl>https://github.com/dansdss/VFrames</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/dansdss/VFrames</PackageProjectUrl>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VFrames.Core\VFrames.Core.csproj" />
+  </ItemGroup>
+
+</Project>

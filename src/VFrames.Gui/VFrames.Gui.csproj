@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>VFrames</AssemblyName>
+    <ApplicationIcon>..\..\resources\VFrames.ico</ApplicationIcon>
+    <RootNamespace>VFrames.Gui</RootNamespace>
+    <Version>0.1.0</Version>
+    <Authors>dansdss</Authors>
+    <Product>VFrames</Product>
+    <Description>VFrames GUI: portable Windows Forms front end for extracting video frames with FFmpeg.</Description>
+    <Copyright>Copyright (C) 2026 dansdss</Copyright>
+    <RepositoryUrl>https://github.com/dansdss/VFrames</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/dansdss/VFrames</PackageProjectUrl>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationDefaultFont>Segoe UI, 9pt</ApplicationDefaultFont>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VFrames.Core\VFrames.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\resources\VFrames.ico" LogicalName="VFrames.ico" />
+  </ItemGroup>
+
+</Project>

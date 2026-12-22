@@ -1,0 +1,45 @@
+VFrames - license and third-party notices
+=========================================
+
+VFrames
+-------
+Copyright (C) 2026 dansdss
+
+VFrames is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, version 3 of the License (GPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The full license text is provided in the LICENSE file in the program root.
+When redistributing VFrames or modified versions, keep LICENSE and these
+notices together with the program and make the corresponding source code
+available as required by the GPLv3.
+
+FFmpeg
+------
+The package includes ffmpeg.exe, an unmodified copy of the FFmpeg 9.1 "full build"
+for Windows x64 distributed by gyan.dev.
+
+  Project:  https://ffmpeg.org/
+  Source:   https://github.com/FFmpeg/FFmpeg (tag n9.1) and https://github.com/GyanD/codexffmpeg
+  Build:    https://www.gyan.dev/ffmpeg/builds/
+  License:  GNU General Public License, version 3 (GPLv3)
+
+This FFmpeg build is licensed under the GNU General Public License v3. The full
+license text is provided in the LICENSE file in the program root. FFmpeg is
+distributed WITHOUT ANY WARRANTY; see the license text for details.
+
+Because ffmpeg.exe is a separate executable invoked as an external process,
+you may redistribute it together with VFrames as long as you comply with the
+GPLv3, including providing the corresponding source code (links above) and
+the license text. Review your own distribution obligations before publishing.
+
+.NET runtime
+------------
+The self-contained executables bundle the .NET runtime and class libraries,
+Copyright (c) .NET Foundation and Contributors, licensed under the MIT License.
+
+  Source and license: https://github.com/dotnet/runtime/blob/main/LICENSE.TXT

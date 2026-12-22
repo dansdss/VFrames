@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>VFrames.Core</RootNamespace>
+    <AssemblyName>VFrames.Core</AssemblyName>
+    <Version>0.1.0</Version>
+    <Authors>dansdss</Authors>
+    <Product>VFrames</Product>
+    <Description>Shared core for VFrames: FFmpeg runner, messages, settings, and output paths.</Description>
+    <Copyright>Copyright (C) 2026 dansdss</Copyright>
+    <RepositoryUrl>https://github.com/dansdss/VFrames</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/dansdss/VFrames</PackageProjectUrl>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\resources\languages\en.json" LogicalName="lang-en.json" />
+    <None Include="..\..\resources\languages\*.json" Link="languages\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
