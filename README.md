@@ -29,8 +29,7 @@ Keep the extracted folder together and do not run the programs from inside the Z
 
 ### Screenshot
 
-<!-- Save a screenshot of the GUI as docs/screenshots/main-window.png, then uncomment the next line. -->
-<!-- ![VFrames main window](docs/screenshots/main-window.png) -->
+![VFrames main window](docs/screenshots/main-window.png)
 
 ### Quick start
 
@@ -228,7 +227,7 @@ VFrames\
     workflows\
       ci.yml               Windows CI: dotnet test + build.ps1 -NoArchive
   docs\
-    screenshots\           place for README screenshots (main-window.png)
+    screenshots\           GUI screenshot used in README (main-window.png)
   resources\
     VFrames.ico            application icon embedded into the GUI and CLI executables
     languages\
