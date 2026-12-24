@@ -29,7 +29,7 @@ Keep the extracted folder together and do not run the programs from inside the Z
 
 ### Screenshot
 
-![VFrames main window](docs/screenshots/main-window.png?v=2)
+![VFrames main window](docs/screenshots/main-window-v0.1.1.png)
 
 ### Quick start
 
@@ -227,7 +227,7 @@ VFrames\
     workflows\
       ci.yml               Windows CI: dotnet test + build.ps1 -NoArchive
   docs\
-    screenshots\           GUI screenshot used in README (main-window.png)
+    screenshots\           GUI screenshot used in README (main-window-v0.1.1.png)
   resources\
     VFrames.ico            application icon embedded into the GUI and CLI executables
     languages\
