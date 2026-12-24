@@ -24,41 +24,50 @@ public sealed class MainForm : Form
     private const int DefaultCustomHeight = 720;
 
     private readonly Label _videosLabel = new();
-    private readonly ListBox _videoList = new();
-    private readonly Button _addButton = new();
-    private readonly Button _removeButton = new();
-    private readonly Button _clearButton = new();
-    private readonly Button _resetButton = new();
+    private readonly HintListBox _videoList = new();
+    private readonly ThemedButton _addButton = new();
+    private readonly ThemedButton _removeButton = new();
+    private readonly ThemedButton _clearButton = new();
+    private readonly ThemedButton _resetButton = new();
     private readonly Label _outputLabel = new();
     private readonly TextBox _outputTextBox = new();
-    private readonly Button _browseOutputButton = new();
+    private readonly ThemedButton _browseOutputButton = new();
     private readonly Label _outputHint = new();
-    private readonly GroupBox _optionsGroup = new();
-    private readonly GroupBox _interfaceGroup = new();
+    private readonly ThemedGroupBox _optionsGroup = new();
+    private readonly ThemedGroupBox _interfaceGroup = new();
     private readonly Label _modeLabel = new();
     private readonly ComboBox _modeCombo = new();
     private readonly Label _fpsLabel = new();
-    private readonly NumericUpDown _fpsInput = new();
+    private readonly ThemedNumericUpDown _fpsInput = new();
     private readonly Label _formatLabel = new();
     private readonly ComboBox _formatCombo = new();
     private readonly Label _sizeLabel = new();
     private readonly ComboBox _sizeCombo = new();
     private readonly Label _widthLabel = new();
-    private readonly NumericUpDown _widthInput = new();
+    private readonly ThemedNumericUpDown _widthInput = new();
     private readonly Label _heightLabel = new();
-    private readonly NumericUpDown _heightInput = new();
+    private readonly ThemedNumericUpDown _heightInput = new();
     private readonly Label _qualityLabel = new();
-    private readonly NumericUpDown _qualityInput = new();
+    private readonly ThemedNumericUpDown _qualityInput = new();
     private readonly Label _languageLabel = new();
     private readonly ComboBox _languageCombo = new();
     private readonly Label _themeLabel = new();
-    private readonly Button _themeButton = new();
-    private readonly Button _extractButton = new();
-    private readonly Button _cancelButton = new();
+    private readonly ThemedButton _themeButton = new();
+    private readonly ThemedButton _extractButton = new(accent: true);
+    private readonly ThemedButton _cancelButton = new();
     private readonly ProgressBar _progressBar = new();
     private readonly Label _statusLabel = new();
     private readonly Label _logLabel = new();
-    private readonly TextBox _logBox = new();
+    private readonly RichTextBox _logBox = new();
+    private readonly List<(string Text, LogKind Kind)> _logEntries = new();
+
+    private enum LogKind
+    {
+        Info,
+        Success,
+        Warning,
+        Error
+    }
 
     public MainForm()
     {
@@ -73,9 +82,9 @@ public sealed class MainForm : Form
         _initializing = false;
 
         if (!string.IsNullOrEmpty(settingsError))
-            AppendLog(_messages.Format("log.warning", ("message", _messages.Format("error.settings_load", ("message", settingsError)))));
+            AppendLog(_messages.Format("log.warning", ("message", _messages.Format("error.settings_load", ("message", settingsError)))), LogKind.Warning);
         foreach (var warning in _startupWarnings)
-            AppendLog(_messages.Format("log.warning", ("message", warning)));
+            AppendLog(_messages.Format("log.warning", ("message", warning)), LogKind.Warning);
     }
 
     private static Icon? LoadAppIcon()
@@ -317,12 +326,12 @@ public sealed class MainForm : Form
         optionsPanel.Controls.Add(_fpsInput, 1, 1);
         optionsPanel.Controls.Add(_formatLabel, 0, 2);
         optionsPanel.Controls.Add(_formatCombo, 1, 2);
-        optionsPanel.Controls.Add(_sizeLabel, 0, 3);
-        optionsPanel.Controls.Add(_sizeCombo, 1, 3);
-        optionsPanel.Controls.Add(_widthLabel, 0, 4);
-        optionsPanel.Controls.Add(sourceSizePanel, 1, 4);
-        optionsPanel.Controls.Add(_qualityLabel, 0, 5);
-        optionsPanel.Controls.Add(_qualityInput, 1, 5);
+        optionsPanel.Controls.Add(_qualityLabel, 0, 3);
+        optionsPanel.Controls.Add(_qualityInput, 1, 3);
+        optionsPanel.Controls.Add(_sizeLabel, 0, 4);
+        optionsPanel.Controls.Add(_sizeCombo, 1, 4);
+        optionsPanel.Controls.Add(_widthLabel, 0, 5);
+        optionsPanel.Controls.Add(sourceSizePanel, 1, 5);
         _optionsGroup.Controls.Add(optionsPanel);
 
         _interfaceGroup.Text = "Interface";
@@ -435,8 +444,9 @@ public sealed class MainForm : Form
         _logBox.Dock = DockStyle.Fill;
         _logBox.Multiline = true;
         _logBox.ReadOnly = true;
-        _logBox.ScrollBars = ScrollBars.Vertical;
+        _logBox.ScrollBars = RichTextBoxScrollBars.Vertical;
         _logBox.WordWrap = false;
+        _logBox.DetectUrls = false;
         _logBox.Font = new Font("Consolas", 9F);
         _logBox.Margin = new Padding(0);
 
@@ -522,16 +532,16 @@ public sealed class MainForm : Form
         ApplyTheme();
     }
 
+    private ThemePalette CurrentPalette => _darkTheme ? ThemePalette.Dark : ThemePalette.Light;
+
     private void ApplyTheme()
     {
-        Application.SetColorMode(_darkTheme ? SystemColorMode.Dark : SystemColorMode.Classic);
-        AppTheme.Apply(this, _darkTheme);
-        _outputHint.ForeColor = _darkTheme ? AppTheme.DarkMutedText : SystemColors.GrayText;
-        if (IsHandleCreated)
-        {
-            AppTheme.ApplyWindowFrame(this, _darkTheme);
-            AppTheme.ApplyNativeTheme(this, _darkTheme);
-        }
+        var palette = CurrentPalette;
+        AppTheme.Apply(this, palette);
+        _outputHint.ForeColor = palette.MutedText;
+        AppTheme.ApplyWindowFrame(this, palette);
+        AppTheme.ApplyNativeTheme(this, palette);
+        RenderLog();
         UpdateThemeButtonText();
     }
 
@@ -545,6 +555,7 @@ public sealed class MainForm : Form
     {
         Text = _messages.Get("gui.title");
         _videosLabel.Text = _messages.Get("gui.videos");
+        _videoList.Hint = _messages.Get("gui.video_drop_hint");
         _addButton.Text = _messages.Get("gui.add");
         _removeButton.Text = _messages.Get("gui.remove");
         _clearButton.Text = _messages.Get("gui.clear");
@@ -590,13 +601,13 @@ public sealed class MainForm : Form
         _outputTextBox.Enabled = idle;
         _browseOutputButton.Enabled = idle;
         _modeCombo.Enabled = idle;
-        _fpsInput.Enabled = idle && GetSelectedMode() == FrameRateMode.Custom;
+        _fpsInput.SetActive(idle && GetSelectedMode() == FrameRateMode.Custom);
         _formatCombo.Enabled = idle;
         _sizeCombo.Enabled = idle;
         var customSize = _sizeCombo.SelectedIndex == 1;
-        _widthInput.Enabled = idle && customSize;
-        _heightInput.Enabled = idle && customSize;
-        _qualityInput.Enabled = idle && _formatCombo.SelectedIndex == 0;
+        _widthInput.SetActive(idle && customSize);
+        _heightInput.SetActive(idle && customSize);
+        _qualityInput.SetActive(idle && _formatCombo.SelectedIndex == 0);
         _languageCombo.Enabled = idle;
         _themeButton.Enabled = idle;
         _resetButton.Enabled = idle;
@@ -918,7 +929,7 @@ public sealed class MainForm : Form
             Quality = quality
         }).ToList();
 
-        _logBox.Clear();
+        ClearLog();
         _progressBar.Style = ProgressBarStyle.Continuous;
         _progressBar.Value = 0;
         _running = true;
@@ -948,12 +959,12 @@ public sealed class MainForm : Form
                 {
                     succeeded++;
                     totalFrames += item.FrameCount;
-                    AppendLog(_messages.Format("log.summary_folder", ("count", item.FrameCount), ("folder", item.OutputFolder)));
+                    AppendLog(_messages.Format("log.summary_folder", ("count", item.FrameCount), ("folder", item.OutputFolder)), LogKind.Success);
                 }
                 else
                 {
                     anyErrors = true;
-                    AppendLog(_messages.Format("log.error", ("message", FormatItemError(item, videoName))));
+                    AppendLog(_messages.Format("log.error", ("message", FormatItemError(item, videoName))), LogKind.Error);
                 }
             }
 
@@ -982,7 +993,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            AppendLog(_messages.Format("log.error", ("message", _messages.Format("error.unexpected", ("message", ex.Message)))));
+            AppendLog(_messages.Format("log.error", ("message", _messages.Format("error.unexpected", ("message", ex.Message)))), LogKind.Error);
             _statusLabel.Text = _messages.Get("gui.status_error");
             _progressBar.Style = ProgressBarStyle.Continuous;
             _progressBar.Value = 0;
@@ -1034,7 +1045,7 @@ public sealed class MainForm : Form
         }
 
         _settings = new Settings();
-        _messages = Messages.Load(_settings.Language, _appDirectory, warning => AppendLog(_messages.Format("log.warning", ("message", warning))));
+        _messages = Messages.Load(_settings.Language, _appDirectory, warning => AppendLog(_messages.Format("log.warning", ("message", warning)), LogKind.Warning));
 
         WindowState = FormWindowState.Normal;
         Size = new Size(860, 720);
@@ -1051,7 +1062,7 @@ public sealed class MainForm : Form
 
         ApplyTexts();
         SaveSettings(reportErrors: true);
-        AppendLog(_messages.Get("gui.reset_success_log"));
+        AppendLog(_messages.Get("gui.reset_success_log"), LogKind.Success);
     }
 
     private void LanguageCombo_SelectedIndexChanged(object? sender, EventArgs e)
@@ -1071,7 +1082,7 @@ public sealed class MainForm : Form
 
         ApplyTexts();
         foreach (var warning in warnings)
-            AppendLog(_messages.Format("log.warning", ("message", warning)));
+            AppendLog(_messages.Format("log.warning", ("message", warning)), LogKind.Warning);
     }
 
     private void RefreshLanguageCombo()
@@ -1104,20 +1115,55 @@ public sealed class MainForm : Form
 
     private void ReportError(string message)
     {
-        AppendLog(_messages.Format("log.error", ("message", message)));
+        AppendLog(_messages.Format("log.error", ("message", message)), LogKind.Error);
         _statusLabel.Text = message;
     }
 
-    private void AppendLog(string text)
+    private void AppendLog(string text, LogKind kind = LogKind.Info)
     {
-        if (_logBox.IsDisposed)
+        _logEntries.Add((text, kind));
+        if (_logBox.IsDisposed || !_logBox.IsHandleCreated)
             return;
-        if (_logBox.TextLength > 0)
-            _logBox.AppendText(Environment.NewLine);
-        _logBox.AppendText(text);
+
+        AppendLogEntry(text, kind, _logBox.TextLength > 0);
+    }
+
+    private void ClearLog()
+    {
+        _logEntries.Clear();
+        if (!_logBox.IsDisposed)
+            _logBox.Clear();
+    }
+
+    private void RenderLog()
+    {
+        if (_logBox.IsDisposed || !_logBox.IsHandleCreated)
+            return;
+
+        _logBox.Clear();
+        foreach (var entry in _logEntries)
+            AppendLogEntry(entry.Text, entry.Kind, _logBox.TextLength > 0);
+    }
+
+    private void AppendLogEntry(string text, LogKind kind, bool newLine)
+    {
         _logBox.SelectionStart = _logBox.TextLength;
+        _logBox.SelectionLength = 0;
+        _logBox.SelectionColor = LogColor(kind);
+        _logBox.AppendText((newLine ? Environment.NewLine : string.Empty) + text);
+        _logBox.SelectionStart = _logBox.TextLength;
+        _logBox.SelectionLength = 0;
+        _logBox.SelectionColor = LogColor(LogKind.Info);
         _logBox.ScrollToCaret();
     }
+
+    private Color LogColor(LogKind kind) => kind switch
+    {
+        LogKind.Success => CurrentPalette.LogSuccess,
+        LogKind.Warning => CurrentPalette.LogWarning,
+        LogKind.Error => CurrentPalette.LogError,
+        _ => CurrentPalette.Text
+    };
 
     private void SaveSettings(bool reportErrors)
     {
@@ -1140,19 +1186,20 @@ public sealed class MainForm : Form
         _settings.WindowMaximized = WindowState == FormWindowState.Maximized;
 
         if (!_settings.TrySave(_settingsPath, out var error) && reportErrors && !string.IsNullOrEmpty(error))
-            AppendLog(_messages.Format("log.error", ("message", _messages.Format("error.settings_save", ("message", error)))));
+            AppendLog(_messages.Format("log.error", ("message", _messages.Format("error.settings_save", ("message", error)))), LogKind.Error);
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        AppTheme.ApplyWindowFrame(this, _darkTheme);
+        AppTheme.ApplyWindowFrame(this, CurrentPalette);
     }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        AppTheme.ApplyNativeTheme(this, _darkTheme);
+        AppTheme.ApplyNativeTheme(this, CurrentPalette);
+        RenderLog();
         if (_settings.WindowMaximized)
             WindowState = FormWindowState.Maximized;
     }

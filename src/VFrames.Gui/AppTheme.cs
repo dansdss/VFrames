@@ -5,127 +5,135 @@ using System.Runtime.InteropServices;
 
 namespace VFrames.Gui;
 
-/// <summary>Applies the light or dark colour palette to the WinForms controls.</summary>
+/// <summary>Maps controls to the colours of a <see cref="ThemePalette"/> preset.</summary>
 internal static class AppTheme
 {
-    public static readonly Color DarkBackground = Color.FromArgb(30, 30, 30);
-    public static readonly Color DarkInputBackground = Color.FromArgb(45, 45, 48);
-    public static readonly Color DarkButtonBackground = Color.FromArgb(51, 51, 55);
-    public static readonly Color DarkButtonHover = Color.FromArgb(63, 63, 70);
-    public static readonly Color DarkButtonPressed = Color.FromArgb(37, 37, 38);
-    public static readonly Color DarkBorder = Color.FromArgb(90, 90, 95);
-    public static readonly Color DarkText = Color.FromArgb(240, 240, 240);
-    public static readonly Color DarkMutedText = Color.FromArgb(170, 170, 170);
-    public static readonly Color DarkAccent = Color.FromArgb(0, 120, 215);
-
-    public static void Apply(Control root, bool dark)
+    public static void Apply(Control root, ThemePalette palette)
     {
-        ApplyToControl(root, dark);
+        ApplyToControl(root, palette);
+
+        // NumericUpDown owns internal edit/spin children; ThemedNumericUpDown colours them itself.
+        if (root is NumericUpDown)
+            return;
+
         foreach (Control child in root.Controls)
-            Apply(child, dark);
+            Apply(child, palette);
     }
 
-    public static void ApplyWindowFrame(Form form, bool dark)
+    public static void ApplyWindowFrame(Form form, ThemePalette palette)
     {
         if (!form.IsHandleCreated)
             return;
 
-        var value = dark ? 1 : 0;
+        var value = palette.IsDark ? 1 : 0;
         if (DwmSetWindowAttribute(form.Handle, 20, ref value, sizeof(int)) != 0)
             DwmSetWindowAttribute(form.Handle, 19, ref value, sizeof(int));
     }
 
-    public static void ApplyNativeTheme(Control root, bool dark)
+    public static void ApplyNativeTheme(Control root, ThemePalette palette)
     {
-        if (root is Button && root.IsHandleCreated && !dark)
-            SetWindowTheme(root.Handle, string.Empty, null);
-
-        if ((root is ComboBox or TextBox or ListBox or NumericUpDown or ProgressBar) && root.IsHandleCreated)
+        if (root.IsHandleCreated)
         {
-            var theme = dark
-                ? root is ComboBox or NumericUpDown ? "DarkMode_CFD" : "DarkMode_Explorer"
-                : "Explorer";
-            SetWindowTheme(root.Handle, theme, null);
+            if (root is NumericUpDown)
+            {
+                SetWindowTheme(root.Handle, palette.IsDark ? "DarkMode_CFD" : "Explorer", null);
+                foreach (Control child in root.Controls)
+                {
+                    if (child.IsHandleCreated)
+                        SetWindowTheme(child.Handle, palette.IsDark ? "DarkMode_Explorer" : "Explorer", null);
+                }
+            }
+            else if (root is ComboBox or TextBox or ListBox or RichTextBox or ProgressBar)
+            {
+                var theme = palette.IsDark
+                    ? root is ComboBox ? "DarkMode_CFD" : "DarkMode_Explorer"
+                    : "Explorer";
+                SetWindowTheme(root.Handle, theme, null);
+            }
         }
 
         foreach (Control child in root.Controls)
-            ApplyNativeTheme(child, dark);
+            ApplyNativeTheme(child, palette);
     }
 
-    private static void ApplyToControl(Control control, bool dark)
+    private static void ApplyToControl(Control control, ThemePalette palette)
     {
         switch (control)
         {
             case Form:
-                control.BackColor = dark ? DarkBackground : SystemColors.Control;
-                control.ForeColor = dark ? DarkText : SystemColors.ControlText;
+            case TableLayoutPanel:
+            case FlowLayoutPanel:
+            case Panel:
+                control.BackColor = palette.WindowBackground;
+                control.ForeColor = palette.Text;
+                break;
+
+            case ThemedGroupBox groupBox:
+                groupBox.ApplyPalette(palette);
                 break;
 
             case GroupBox:
-                control.BackColor = dark ? DarkBackground : SystemColors.Control;
-                control.ForeColor = dark ? DarkText : SystemColors.ControlText;
+                control.BackColor = palette.WindowBackground;
+                control.ForeColor = palette.Text;
                 break;
 
             case Label:
                 control.BackColor = Color.Transparent;
-                control.ForeColor = dark ? DarkText : SystemColors.ControlText;
+                control.ForeColor = palette.Text;
                 break;
 
-            case Button button:
-                if (dark)
-                {
-                    button.UseVisualStyleBackColor = false;
-                    button.FlatStyle = FlatStyle.Flat;
-                    button.FlatAppearance.BorderSize = 1;
-                    button.FlatAppearance.BorderColor = DarkBorder;
-                    button.FlatAppearance.MouseOverBackColor = DarkButtonHover;
-                    button.FlatAppearance.MouseDownBackColor = DarkButtonPressed;
-                    button.BackColor = DarkButtonBackground;
-                    button.ForeColor = DarkText;
-                }
-                else
-                {
-                    button.UseVisualStyleBackColor = true;
-                    button.FlatStyle = FlatStyle.Standard;
-                    button.BackColor = SystemColors.Control;
-                    button.ForeColor = SystemColors.ControlText;
-                }
+            case ThemedButton button:
+                button.ApplyPalette(palette);
                 break;
 
-            case TextBox:
-            case ListBox:
-                control.BackColor = dark ? DarkInputBackground : SystemColors.Window;
-                control.ForeColor = dark ? DarkText : SystemColors.WindowText;
-                if (control is TextBox tb)
-                    tb.BorderStyle = dark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
-                else if (control is ListBox lb)
-                    lb.BorderStyle = dark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+            case HintListBox hintList:
+                ApplyListBox(hintList, palette);
+                hintList.HintColor = palette.MutedText;
+                break;
+
+            case ListBox listBox:
+                ApplyListBox(listBox, palette);
+                break;
+
+            case RichTextBox richTextBox:
+                richTextBox.BackColor = palette.InputBackground;
+                richTextBox.ForeColor = palette.Text;
+                richTextBox.BorderStyle = palette.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+                break;
+
+            case TextBox textBox:
+                textBox.BackColor = palette.InputBackground;
+                textBox.ForeColor = palette.InputText;
+                textBox.BorderStyle = palette.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
                 break;
 
             case ComboBox comboBox:
-                comboBox.FlatStyle = dark ? FlatStyle.Flat : FlatStyle.Standard;
-                comboBox.BackColor = dark ? DarkInputBackground : SystemColors.Window;
-                comboBox.ForeColor = dark ? DarkText : SystemColors.WindowText;
+                comboBox.BackColor = palette.InputBackground;
+                comboBox.ForeColor = palette.InputText;
+                break;
+
+            case ThemedNumericUpDown themedNumeric:
+                themedNumeric.ApplyPalette(palette);
                 break;
 
             case NumericUpDown numericUpDown:
-                numericUpDown.BackColor = dark ? DarkInputBackground : SystemColors.Window;
-                numericUpDown.ForeColor = dark ? DarkText : SystemColors.WindowText;
-                numericUpDown.BorderStyle = dark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+                numericUpDown.BackColor = palette.InputBackground;
+                numericUpDown.ForeColor = palette.InputText;
+                numericUpDown.BorderStyle = palette.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
                 break;
 
             case ProgressBar:
-                control.BackColor = dark ? DarkInputBackground : SystemColors.Control;
-                control.ForeColor = dark ? DarkAccent : SystemColors.Highlight;
-                break;
-
-            case TableLayoutPanel:
-            case FlowLayoutPanel:
-            case Panel:
-                control.BackColor = dark ? DarkBackground : SystemColors.Control;
-                control.ForeColor = dark ? DarkText : SystemColors.ControlText;
+                control.BackColor = palette.ProgressBackground;
+                control.ForeColor = palette.ProgressForeground;
                 break;
         }
+    }
+
+    private static void ApplyListBox(ListBox listBox, ThemePalette palette)
+    {
+        listBox.BackColor = palette.InputBackground;
+        listBox.ForeColor = palette.InputText;
+        listBox.BorderStyle = palette.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
     }
 
     [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]

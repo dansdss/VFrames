@@ -8,7 +8,7 @@
     <AssemblyName>VFrames-cli</AssemblyName>
     <ApplicationIcon>..\..\resources\VFrames.ico</ApplicationIcon>
     <RootNamespace>VFrames.Cli</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>dansdss</Authors>
     <Product>VFrames</Product>
     <Description>VFrames CLI: command-line front end for extracting video frames with FFmpeg.</Description>

@@ -1,7 +1,7 @@
 {
   "app.name": "VFrames",
   "app.description": "Extract frames from videos using FFmpeg.",
-  "app.version": "0.1.0",
+  "app.version": "0.1.1",
   "language.name": "English",
   "language.en": "English",
   "language.uk": "Ukrainian",
@@ -39,6 +39,7 @@
   "gui.title": "VFrames",
   "gui.videos": "Videos:",
   "gui.add": "Add...",
+  "gui.video_drop_hint": "Drag videos here or click \"Add...\"",
   "gui.remove": "Remove",
   "gui.clear": "Clear",
   "gui.output_location": "Output location:",

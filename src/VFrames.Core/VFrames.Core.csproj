@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>VFrames.Core</RootNamespace>
     <AssemblyName>VFrames.Core</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>dansdss</Authors>
     <Product>VFrames</Product>
     <Description>Shared core for VFrames: FFmpeg runner, messages, settings, and output paths.</Description>

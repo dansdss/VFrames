@@ -9,7 +9,7 @@
     <AssemblyName>VFrames</AssemblyName>
     <ApplicationIcon>..\..\resources\VFrames.ico</ApplicationIcon>
     <RootNamespace>VFrames.Gui</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>dansdss</Authors>
     <Product>VFrames</Product>
     <Description>VFrames GUI: portable Windows Forms front end for extracting video frames with FFmpeg.</Description>

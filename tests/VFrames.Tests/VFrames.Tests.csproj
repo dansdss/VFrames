@@ -8,7 +8,7 @@
     <IsTestProject>true</IsTestProject>
     <RootNamespace>VFrames.Tests</RootNamespace>
     <AssemblyName>VFrames.Tests</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>dansdss</Authors>
     <Product>VFrames</Product>
     <Description>Unit and FFmpeg integration tests for VFrames.</Description>
