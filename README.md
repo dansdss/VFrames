@@ -29,7 +29,7 @@ Keep the extracted folder together and do not run the programs from inside the Z
 
 ### Screenshot
 
-![VFrames main window](docs/screenshots/main-window.png)
+![VFrames main window](docs/screenshots/main-window.png?v=2)
 
 ### Quick start
 
